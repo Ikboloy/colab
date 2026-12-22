@@ -16,6 +16,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [08 · Calibrate forecast intervals and evaluate shift](AeroSense_08.ipynb) | Intervals undercovered when motion switched. See below. |
 | [09 · Compare coverage and width](AeroSense_09.ipynb) | Two-regime calibration recovered ~90% switch coverage at the cost of wider intervals. |
 | [10 · Sequence gates](AeroSense_10.ipynb) | Logistic led stable cases; equal weights led forced switches. |
+| [11 · Observed daily wind](AeroSense_11.ipynb) | Linear regression led both 2015 holdouts. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -53,5 +54,19 @@ Same physical experts, 6,000 training events and 5,000 fresh paired simulations.
 | Equal | 4.6970 | 3.6831 | 4.6886 | 3.6961 |
 
 Six synthetic steps contain no additional regime signal beyond total displacement. Equal weighting hedges against a forced switch but loses under stability. The switch is hidden, so these results do not support selecting a model using future regime labels.
+
+## 11 · Can sequence models beat simple next-day wind forecasts?
+
+[NOAA observations via Vega](https://vega.github.io/vega-datasets/datasets/weather/). Train on Seattle 2012–14 (1,089 seven-day windows), then predict each day of 2015 from the preceding week without refitting (365 per city). New York is geographically held out. Neural MAEs average three fits.
+
+| Model | Seattle MAE (m/s) | New York MAE (m/s) |
+|---|---:|---:|
+| Persistence | 1.1082 | 1.6701 |
+| Seattle training mean | 1.0501 | 1.8414 |
+| Linear | 0.9429 | 1.4338 |
+| LSTM | 0.9548 | 1.6669 |
+| Transformer | 0.9783 | 1.6720 |
+
+Linear regression had the lowest error in both cities. One year of surface wind does not validate short-horizon turbulence forecasts.
 
 Next test: independent paired flights with timestamped EDR, receipt times and coincident winds. Compare against persistence and report missed events and false alarms separately.
