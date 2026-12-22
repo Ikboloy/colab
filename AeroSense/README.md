@@ -14,6 +14,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [06 · Compare delay-aware and naive simulations](AeroSense_06.ipynb) | Delay correction helped drifting simulations but lost to zero for stationary cases. |
 | [07 · Train a synthetic regime gate and stress-test switches](AeroSense_07.ipynb) | 83.95% synthetic regime classification, not turbulence warning accuracy. |
 | [08 · Calibrate forecast intervals and evaluate shift](AeroSense_08.ipynb) | Intervals undercovered when motion switched. See below. |
+| [09 · Compare coverage and width](AeroSense_09.ipynb) | Two-regime calibration recovered ~90% switch coverage at the cost of wider intervals. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -27,5 +28,16 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | 10 min | Reversed | 67.35% | 5.264 | 3.849 | 10.977 |
 
 Coverage uses all cases. MAE is measured in percentage points of initial peak energy. The uncertainty filter retained 80.35% and 80.15% respectively. Filtering changes the sample, not the predictions. Abrupt reversals are deliberately hidden from the predictor; high confidence cannot rule them out.
+
+## 09 · How much wider must intervals be?
+
+Fresh paired simulations (10,000 events, seed 21). Both methods use identical point forecasts. The second uses the larger of two calibration quantiles from stable and switched scenarios. Width is in percentage points of initial peak energy.
+
+| Horizon | Stable coverage | Switch coverage | Mean width |
+|---|---:|---:|---:|
+| 5 min | 90.46% → 98.94% | 64.49% → 90.22% | 12.69 → 23.34 |
+| 10 min | 90.46% → 98.91% | 65.57% → 90.15% | 9.47 → 17.17 |
+
+This improves marginal coverage, not point accuracy. Simultaneous coverage of both scenarios remained below 90% (89.36%, 89.29%).
 
 Next test: independent paired flights with timestamped EDR, receipt times and coincident winds. Compare against persistence and report missed events and false alarms separately.
