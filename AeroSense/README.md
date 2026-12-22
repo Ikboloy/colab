@@ -15,6 +15,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [07 · Train a synthetic regime gate and stress-test switches](AeroSense_07.ipynb) | 83.95% synthetic regime classification, not turbulence warning accuracy. |
 | [08 · Calibrate forecast intervals and evaluate shift](AeroSense_08.ipynb) | Intervals undercovered when motion switched. See below. |
 | [09 · Compare coverage and width](AeroSense_09.ipynb) | Two-regime calibration recovered ~90% switch coverage at the cost of wider intervals. |
+| [10 · Sequence gates](AeroSense_10.ipynb) | Logistic led stable cases; equal weights led forced switches. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -39,5 +40,18 @@ Fresh paired simulations (10,000 events, seed 21). Both methods use identical po
 | 10 min | 90.46% → 98.91% | 65.57% → 90.15% | 9.47 → 17.17 |
 
 This improves marginal coverage, not point accuracy. Simultaneous coverage of both scenarios remained below 90% (89.36%, 89.29%).
+
+## 10 · Do neural gates improve point forecasts?
+
+Same physical experts, 6,000 training events and 5,000 fresh paired simulations. Mean absolute error in percentage points of initial peak energy (lower is better); neural rows average three fits.
+
+| Gate | Stable 5 min | Stable 10 min | Switch 5 min | Switch 10 min |
+|---|---:|---:|---:|---:|
+| Logistic | 3.4282 | 2.7253 | 6.8602 | 5.3788 |
+| LSTM | 3.4525 | 2.7391 | 6.8253 | 5.3521 |
+| Transformer | 3.5760 | 2.8290 | 6.5846 | 5.1672 |
+| Equal | 4.6970 | 3.6831 | 4.6886 | 3.6961 |
+
+Six synthetic steps contain no additional regime signal beyond total displacement. Equal weighting hedges against a forced switch but loses under stability. The switch is hidden, so these results do not support selecting a model using future regime labels.
 
 Next test: independent paired flights with timestamped EDR, receipt times and coincident winds. Compare against persistence and report missed events and false alarms separately.
