@@ -1,0 +1,31 @@
+# AeroSense AI | Experimental turbulence modelling
+
+Can prior motion and report latency improve estimates of a moving patch of turbulent energy? This is a **simulation study**, not a validated aviation warning system. No matched aircraft EDR measurements were available.
+
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Inputs are embedded. No API keys needed.
+
+| Experiment | Finding |
+|---|---|
+| [01 · Model 2D transport and decay](AeroSense_01.ipynb) | At 20 m/s crosswind, relative energy at the original point after 600 s was 29.42%. |
+| [02 · Extend Gaussian transport to 3D shear](AeroSense_02.ipynb) | 15/15 checks recovered the 2D limit. |
+| [03 · Compare temperature and pressure against soundings](AeroSense_03.ipynb) | 36 levels across six sample profiles: pressure MAE 7.56 → 0.398 hPa with an extra local observation. |
+| [04 · Check PDE residuals and wind sensitivity](AeroSense_04.ipynb) | 36-point PDE check: halving step sizes reduced max residual by ~4×. |
+| [05 · Audit pilot report latency and pair availability](AeroSense_05.ipynb) | 29 high-altitude PIREPs: median archive delay 851 s. No suitable pairs. |
+| [06 · Compare delay-aware and naive simulations](AeroSense_06.ipynb) | Delay correction helped drifting simulations but lost to zero for stationary cases. |
+| [07 · Train a synthetic regime gate and stress-test switches](AeroSense_07.ipynb) | 83.95% synthetic regime classification, not turbulence warning accuracy. |
+| [08 · Calibrate forecast intervals and evaluate shift](AeroSense_08.ipynb) | Intervals undercovered when motion switched. See below. |
+
+## 08 · Can the model flag unreliable predictions?
+
+6,000 training / 2,000 calibration / 2,000 test simulations. Same events reused across scenarios and horizons. Horizons start at message receipt. Only the delay sample comes from reported flight data. The target is normalized excess energy, not EDR.
+
+| Horizon | Regime | 90% interval coverage | MAE all | MAE retained | MAE flagged |
+|---|---|---:|---:|---:|---:|
+| 5 min | Stable | 91.15% | 3.249 | 2.227 | 7.429 |
+| 5 min | Reversed | 66.15% | 6.741 | 5.112 | 13.400 |
+| 10 min | Stable | 90.60% | 2.649 | 1.670 | 6.602 |
+| 10 min | Reversed | 67.35% | 5.264 | 3.849 | 10.977 |
+
+Coverage uses all cases. MAE is measured in percentage points of initial peak energy. The uncertainty filter retained 80.35% and 80.15% respectively. Filtering changes the sample, not the predictions. Abrupt reversals are deliberately hidden from the predictor; high confidence cannot rule them out.
+
+Next test: independent paired flights with timestamped EDR, receipt times and coincident winds. Compare against persistence and report missed events and false alarms separately.
