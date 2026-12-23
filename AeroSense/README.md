@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiment 13 also needs SciPy and internet access for a 2.8 MB NOAA archive. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–14 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -21,6 +21,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [11 · Observed daily wind](AeroSense_11.ipynb) | Linear regression led both 2015 holdouts. |
 | [12 · Upper-air shear and stability](AeroSense_12.ipynb) | 44 matched levels; peak shear depends on layer thickness. |
 | [13 · Observed peak EDR](AeroSense_13.ipynb) | About 98% zero targets; inspect positive cases separately. |
+| [14 · Six-date EDR classification](AeroSense_14.ipynb) | Fewer false alarms but more misses; F1 improved only at 5 min. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -90,4 +91,15 @@ At minimum thicknesses of 150, 300 and 500 m the same [May 4 sample](https://git
 
 Persistence had lower MAE, smoothing had lower RMSE. Zeros dominate; a positive target is not a severity classification. Overlapping observations, one hour only. No usable receipt times or matching profiles from 12. This is an observation-time baseline, not validation of earlier AI models.
 
-Next: test on separate dates, audit zero coding and reporting frequency before training.
+## 14 · Does recent EDR history improve on persistence?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_14.ipynb). NOAA MADIS 00 UTC hour on six dates in January 2020. Fit on 10–12, select thresholds by F1 on 13, test on 14–15. Positive = recorded maxEDR > 0, not a hazard threshold.
+
+| Lag / pairs | Method | Hits | False alarms | Misses | F1 |
+|---|---|---:|---:|---:|---:|
+| 5 min / 6,489 | Persistence | 65 | 164 | 134 | 0.3037 |
+| 5 min / 6,489 | Logistic | 55 | 29 | 144 | 0.3887 |
+| 10 min / 4,756 | Persistence | 23 | 138 | 106 | 0.1586 |
+| 10 min / 4,756 | Logistic | 11 | 18 | 118 | 0.1392 |
+
+The classifier missed most positive reports. These are overlapping along-track pairs, not independent events. No usable receipt times. Next: compare at matched recall and remove reporting-cadence features on fresh dates.
