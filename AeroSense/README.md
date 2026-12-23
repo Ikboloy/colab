@@ -1,8 +1,10 @@
 # AeroSense AI | Experimental turbulence modelling
 
-Can prior motion and report latency improve estimates of a moving patch of turbulent energy? This is a **simulation study**, not a validated aviation warning system. No matched aircraft EDR measurements were available.
+Can prior motion and report latency improve estimates of a moving patch of turbulent energy? Experiments combine simulation and observational benchmarks. **Not validated for aviation decisions.**
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Inputs are embedded. No API keys needed.
+[Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
+
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiment 13 also needs SciPy and internet access for a 2.8 MB NOAA archive. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -18,6 +20,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [10 · Sequence gates](AeroSense_10.ipynb) | Logistic led stable cases; equal weights led forced switches. |
 | [11 · Observed daily wind](AeroSense_11.ipynb) | Linear regression led both 2015 holdouts. |
 | [12 · Upper-air shear and stability](AeroSense_12.ipynb) | 44 matched levels; peak shear depends on layer thickness. |
+| [13 · Observed peak EDR](AeroSense_13.ipynb) | About 98% zero targets; inspect positive cases separately. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -76,4 +79,15 @@ Matched temperature, pressure and wind at 44 heights in five MetPy profiles from
 
 At minimum thicknesses of 150, 300 and 500 m the same [May 4 sample](https://github.com/Unidata/MetPy/blob/main/staticdata/may4_sounding.txt) layer led: 9,330–10,049 m, 300 → 269 hPa, −43.5 → −49.0 °C, 38 → 73 kt at 245°. Vector shear was 25.04 m/s per km and dry bulk Richardson number 0.151. These are descriptive diagnostics, not confirmed turbulence.
 
-Next test: independent paired flights with timestamped EDR, receipt times and coincident winds. Compare against persistence and report missed events and false alarms separately.
+## 13 · Observed peak EDR
+
+[NOAA MADIS ACARS](https://madis-data.ncep.noaa.gov/madisPublic1/data/archive/2020/01/09/point/acars/netcdf/) · 9 January 2020, 00 UTC. 7,611 usable maxEDR records; 5,174 at 8.5–11.5 km. Pair unique observations by encoded aircraft ID and exact lag with ≤300 m altitude change. Errors in m²ᐟ³/s.
+
+| Lag | Pairs / IDs | Positive targets | Last value MAE | Trailing 3 min MAE | Last value MAE on positives |
+|---|---:|---:|---:|---:|---:|
+| 5 min | 3,569 / 109 | 69 | 0.00138 | 0.00148 | 0.04142 |
+| 10 min | 2,660 / 98 | 52 | 0.00142 | 0.00151 | 0.03638 |
+
+Persistence had lower MAE, smoothing had lower RMSE. Zeros dominate; a positive target is not a severity classification. Overlapping observations, one hour only. No usable receipt times or matching profiles from 12. This is an observation-time baseline, not validation of earlier AI models.
+
+Next: test on separate dates, audit zero coding and reporting frequency before training.
