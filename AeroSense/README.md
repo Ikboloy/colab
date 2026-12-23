@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–14 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–15 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -22,6 +22,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [12 · Upper-air shear and stability](AeroSense_12.ipynb) | 44 matched levels; peak shear depends on layer thickness. |
 | [13 · Observed peak EDR](AeroSense_13.ipynb) | About 98% zero targets; inspect positive cases separately. |
 | [14 · Six-date EDR classification](AeroSense_14.ipynb) | Fewer false alarms but more misses; F1 improved only at 5 min. |
+| [15 · Tree ensembles and thresholds](AeroSense_15.ipynb) | Catching more positives increased false alarms. Requires scikit-learn. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -102,4 +103,19 @@ Persistence had lower MAE, smoothing had lower RMSE. Zeros dominate; a positive 
 | 10 min / 4,756 | Persistence | 23 | 138 | 106 | 0.1586 |
 | 10 min / 4,756 | Logistic | 11 | 18 | 118 | 0.1392 |
 
-The classifier missed most positive reports. These are overlapping along-track pairs, not independent events. No usable receipt times. Next: compare at matched recall and remove reporting-cadence features on fresh dates.
+The classifier missed most positive reports. These are overlapping along-track pairs, not independent events. No usable receipt times.
+
+## 15 · What does improved recall cost?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_15.ipynb). January 2020, first UTC hour only. Train 10–13, tune 14–15, test 16/18/19/20 (17 returned 404). R40 targets ≥40% validation recall; F1 tunes for validation F1. Selected test results below; full comparisons and thresholds in notebook.
+
+| Minutes | Method | Hits | Misses | False alarms | F1 |
+|---|---|---:|---:|---:|---:|
+| 5 | Persistence | 148 | 257 | 364 | .3228 |
+| 5 | Forest, no count, R40 | 191 | 214 | 515 | .3438 |
+| 5 | Boosting, F1 | 135 | 270 | 102 | .4206 |
+| 10 | Persistence | 59 | 212 | 318 | .1821 |
+| 10 | Logistic, F1 | 50 | 221 | 114 | .2299 |
+| 10 | Boosting, R40 | 227 | 44 | 7341 | .0579 |
+
+Of 13,723 five-minute pairs and 10,241 ten-minute pairs, 405 and 271 respectively had recorded peak EDR > 0. These are correlated reports, not independent hazards. Higher F1 did not imply fewer misses. Next: predefine a false-alarm budget and evaluate on new dates.
