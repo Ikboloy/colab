@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–15 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–16 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -23,6 +23,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [13 · Observed peak EDR](AeroSense_13.ipynb) | About 98% zero targets; inspect positive cases separately. |
 | [14 · Six-date EDR classification](AeroSense_14.ipynb) | Fewer false alarms but more misses; F1 improved only at 5 min. |
 | [15 · Tree ensembles and thresholds](AeroSense_15.ipynb) | Catching more positives increased false alarms. Requires scikit-learn. |
+| [16 · False-positive budget](AeroSense_16.ipynb) | Pooled FPR stayed below 1%, but both horizons exceeded it on Jan 21. Requires scikit-learn. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -118,4 +119,17 @@ The classifier missed most positive reports. These are overlapping along-track p
 | 10 | Logistic, F1 | 50 | 221 | 114 | .2299 |
 | 10 | Boosting, R40 | 227 | 44 | 7341 | .0579 |
 
-Of 13,723 five-minute pairs and 10,241 ten-minute pairs, 405 and 271 respectively had recorded peak EDR > 0. These are correlated reports, not independent hazards. Higher F1 did not imply fewer misses. Next: predefine a false-alarm budget and evaluate on new dates.
+Of 13,723 five-minute pairs and 10,241 ten-minute pairs, 405 and 271 respectively had recorded peak EDR > 0. These are correlated reports, not independent hazards. Higher F1 did not imply fewer misses.
+
+## 16 · Does a 1% false-positive limit transfer to new dates?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_16.ipynb). January 2020, 00 UTC hour only. Train 10–15, select on 16 and 18–20, test 21–24. Maximize validation recall with at most 1% of zero targets flagged. Both horizons selected gradient boosting; the ten-minute variant omitted report count.
+
+| Minutes | Model | Hits | Misses | False positives | Recall | FPR |
+|---|---|---:|---:|---:|---:|---:|
+| 5 | Persistence | 105 | 294 | 369 | 26.32% | 2.596% |
+| 5 | Boosting | 101 | 298 | 110 | 25.31% | 0.774% |
+| 10 | Persistence | 46 | 258 | 286 | 15.13% | 2.695% |
+| 10 | Boosting | 42 | 262 | 106 | 13.82% | 0.999% |
+
+On Jan 21 FPR reached 1.441% and 1.951%, respectively. On Jan 24 the ten-minute model missed all 55 positive reports. Recorded nonzero EDR is not a hazard classification. No real-time validation.
