@@ -17,6 +17,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [09 · Compare coverage and width](AeroSense_09.ipynb) | Two-regime calibration recovered ~90% switch coverage at the cost of wider intervals. |
 | [10 · Sequence gates](AeroSense_10.ipynb) | Logistic led stable cases; equal weights led forced switches. |
 | [11 · Observed daily wind](AeroSense_11.ipynb) | Linear regression led both 2015 holdouts. |
+| [12 · Upper-air shear and stability](AeroSense_12.ipynb) | 44 matched levels; peak shear depends on layer thickness. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -68,5 +69,11 @@ Six synthetic steps contain no additional regime signal beyond total displacemen
 | Transformer | 0.9783 | 1.6720 |
 
 Linear regression had the lowest error in both cities. One year of surface wind does not validate short-horizon turbulence forecasts.
+
+## 12 · How sensitive is shear to vertical spacing?
+
+Matched temperature, pressure and wind at 44 heights in five MetPy profiles from 03–04. Of 39 adjacent layers, 17 were at least 300 m thick. The maximum over all layers (395.57 m/s per km) came from only 9 m of separation and is sensitive to rounding.
+
+At minimum thicknesses of 150, 300 and 500 m the same [May 4 sample](https://github.com/Unidata/MetPy/blob/main/staticdata/may4_sounding.txt) layer led: 9,330–10,049 m, 300 → 269 hPa, −43.5 → −49.0 °C, 38 → 73 kt at 245°. Vector shear was 25.04 m/s per km and dry bulk Richardson number 0.151. These are descriptive diagnostics, not confirmed turbulence.
 
 Next test: independent paired flights with timestamped EDR, receipt times and coincident winds. Compare against persistence and report missed events and false alarms separately.
