@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–18 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–19 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -26,6 +26,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [16 · False-positive budget](AeroSense_16.ipynb) | Pooled FPR stayed below 1%, but both horizons exceeded it on Jan 21. Requires scikit-learn. |
 | [17 · Adaptive thresholds](AeroSense_17.ipynb) | At 5 minutes, 12 more hits cost 85 extra false positives. Requires scikit-learn. |
 | [18 · Wind and temperature](AeroSense_18.ipynb) | Sparse weather coverage; no gain after quiet histories. Requires scikit-learn. |
+| [19 · Previous-day NCEP weather](AeroSense_19.ipynb) | Higher 10-minute recall with more false positives. Requires scikit-learn and netCDF4. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -164,4 +165,17 @@ Keep the fixed baseline. Neither rule detected any of the 42 five-minute or 36 t
 | 10 min | Availability | 162 | 206 | 22.38% | 1.203% | 0/457 |
 | 10 min | Weather | 157 | 212 | 21.69% | 1.238% | 0/457 |
 
-Only 18/559 and 8/457 positive targets after quiet histories had usable weather in the preceding window. No model maintained the 1% validation FPR budget on test. Nonzero reports do not establish hazardous turbulence. Next: evaluate independent weather coverage.
+Only 18/559 and 8/457 positive targets after quiet histories had usable weather in the preceding window. No model maintained the 1% validation FPR budget on test. Nonzero reports do not establish hazardous turbulence.
+
+## 19 · Does previous-day weather help?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_19.ipynb). Same split as 18. Matched previous UTC day NOAA NCEP daily mean temperature and horizontal winds by nearest grid coordinates and approximate pressure level for all 24,219 five-minute and 17,853 ten-minute test pairs.
+
+| Horizon | Features | Hits | False positives | Recall | FPR | Hits after quiet history |
+|---|---|---:|---:|---:|---:|---:|
+| 5 min | Onboard | 493 | 518 | 45.99% | 2.238% | 1/559 |
+| 5 min | Onboard + NCEP | 493 | 568 | 45.99% | 2.454% | 4/559 |
+| 10 min | Onboard | 157 | 212 | 21.69% | 1.238% | 0/457 |
+| 10 min | Onboard + NCEP | 169 | 262 | 23.34% | 1.530% | 3/457 |
+
+At 10 minutes, 12 additional hits cost 50 additional false positives. Both horizons exceeded the validation target of 1% FPR on test. Retain the onboard comparator. These are overlapping reports of nonzero maxEDR, not independent hazardous events. Reused dates and unverified data latency limit interpretation. Next: compare recall at matched false-positive rates on fresh dates.
