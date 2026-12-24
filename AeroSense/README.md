@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–20 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–21 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -28,6 +28,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [18 · Wind and temperature](AeroSense_18.ipynb) | Sparse weather coverage; no gain after quiet histories. Requires scikit-learn. |
 | [19 · Previous-day NCEP weather](AeroSense_19.ipynb) | Higher 10-minute recall with more false positives. Requires scikit-learn and netCDF4. |
 | [20 · Later-week evaluation](AeroSense_20.ipynb) | Onboard leads at both matched false-positive rates. Requires scikit-learn and netCDF4. |
+| [21 · PyTorch LSTM](AeroSense_21.ipynb) | Slight AP gains but fewer hits at frozen thresholds. Requires PyTorch and scikit-learn. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -193,3 +194,18 @@ At 10 minutes, 12 additional hits cost 50 additional false positives. Both horiz
 | 10 min | + NCEP | 20,019 | 169 → 53 | 35 → 23 | 6.55% / 10.19% |
 
 The stricter policy misses more positives. Both calibration period and budget changed. Matched ROC comparisons are descriptive, not frozen policy results. Retain onboard as reference; one week of overlapping records does not establish general superiority.
+
+## 21 · Does the LSTM improve on boosting?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_21.ipynb). Same February policy and test week as 20. Each model maximizes recall under 0.5% validation FPR. GB+bins and the hybrid LSTM receive identical minute bins plus onboard summaries. AP is average precision. Last column is descriptive test ROC interpolation, separate from frozen counts.
+
+| Horizon | Model | Hits | False positives | AP | Recall at 0.5% FPR |
+|---|---|---:|---:|---:|---:|
+| 5 min | GB | 90 | 61 | 20.28% | 24.21% |
+| 5 min | GB+bins | 84 | 49 | 19.96% | 25.04% |
+| 5 min | LSTM | 89 | 62 | 21.10% | 24.54% |
+| 10 min | GB | 26 | 55 | 6.91% | 7.52% |
+| 10 min | GB+bins | 27 | 56 | 6.90% | 7.52% |
+| 10 min | LSTM | 13 | 33 | 7.07% | 8.01% |
+
+Keep GB as reference. At ten minutes the LSTM missed 399 of 412 positive reports. One seed and reused dates do not establish generalization. Next: repeat across seeds and new weeks.
