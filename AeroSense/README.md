@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–22 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–23 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -30,6 +30,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [20 · Later-week evaluation](AeroSense_20.ipynb) | Onboard leads at both matched false-positive rates. Requires scikit-learn and netCDF4. |
 | [21 · PyTorch LSTM](AeroSense_21.ipynb) | Slight AP gains but fewer hits at frozen thresholds. Requires PyTorch and scikit-learn. |
 | [22 · LSTM stability](AeroSense_22.ipynb) | Five seeds, two unseen weeks; no clear recall advantage. Requires PyTorch and scikit-learn. |
+| [23 · Self-attention](AeroSense_23.ipynb) | March holdout: LSTM led frozen recall; Transformer did not consistently improve it. Requires PyTorch and scikit-learn. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -221,3 +222,14 @@ Keep GB as reference. At ten minutes the LSTM missed 399 of 412 positive reports
 | 10 min | 38,324 | 5.40% | 4.87% | 4.43 ± 0.85% | −0.98 (−2.49 to +0.44) |
 
 Both intervals include zero (5,000 paired day bootstrap draws, conditional on trained models; only 14 days, potentially correlated). At five minutes, adding minute bins to GB increased hits from 155 to 164 and reduced false positives from 91 to 76. At ten minutes hits fell from 41 to 37. Keep GB as reference; validate the five-minute candidate on another period.
+
+## 23 · Does self-attention improve recall?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_23.ipynb). Test March 1–14, 2020, 00 UTC hour. Same training and calibration as 22. Each threshold was fixed using a 0.5% validation FPR ceiling. Entries are test recall / false-positive rate for nonzero maxEDR. Neural results average seeds 21–23.
+
+| Horizon | Pairs | GB | GB + bins | LSTM | Transformer |
+|---|---:|---:|---:|---:|---:|
+| 5 min | 52,506 | 19.714% / 0.163% | 20.012% / 0.163% | 22.295% / 0.180% | 20.826% / 0.169% |
+| 10 min | 39,522 | 9.551% / 0.392% | 9.143% / 0.363% | 10.095% / 0.377% | 9.714% / 0.359% |
+
+Transformer minus LSTM recall: −1.47 percentage points at five minutes (95% paired day bootstrap interval −2.24 to −0.66), −0.38 at ten (−1.45 to +1.05). Transformer had fewer false positives on average than LSTM. Neither comparison with GB + bins excluded zero. At ten minutes all four exceeded 0.5% FPR in week two despite lower pooled rates. Evaluate threshold drift before changing the reference. Only 14 days; reports overlap and the target is not a hazard classification.
