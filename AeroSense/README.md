@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–21 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–22 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -29,6 +29,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [19 · Previous-day NCEP weather](AeroSense_19.ipynb) | Higher 10-minute recall with more false positives. Requires scikit-learn and netCDF4. |
 | [20 · Later-week evaluation](AeroSense_20.ipynb) | Onboard leads at both matched false-positive rates. Requires scikit-learn and netCDF4. |
 | [21 · PyTorch LSTM](AeroSense_21.ipynb) | Slight AP gains but fewer hits at frozen thresholds. Requires PyTorch and scikit-learn. |
+| [22 · LSTM stability](AeroSense_22.ipynb) | Five seeds, two unseen weeks; no clear recall advantage. Requires PyTorch and scikit-learn. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -208,4 +209,15 @@ The stricter policy misses more positives. Both calibration period and budget ch
 | 10 min | GB+bins | 27 | 56 | 6.90% | 7.52% |
 | 10 min | LSTM | 13 | 33 | 7.07% | 8.01% |
 
-Keep GB as reference. At ten minutes the LSTM missed 399 of 412 positive reports. One seed and reused dates do not establish generalization. Next: repeat across seeds and new weeks.
+Keep GB as reference. At ten minutes the LSTM missed 399 of 412 positive reports. One seed and reused dates do not establish generalization.
+
+## 22 · Does the LSTM advantage persist?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_22.ipynb). Same training and validation as 21; thresholds frozen after validation. Test Feb 15–21 and 22–28, 2020, 00 UTC hour only. Pooled recall for nonzero maxEDR, LSTM mean ± sample SD across seeds 21–25.
+
+| Horizon | Pairs | GB | GB + minute bins | LSTM | LSTM minus GB, percentage points (95% interval) |
+|---|---:|---:|---:|---:|---:|
+| 5 min | 50,738 | 14.05% | 14.87% | 14.62 ± 0.35% | +0.56 (−0.86 to +2.04) |
+| 10 min | 38,324 | 5.40% | 4.87% | 4.43 ± 0.85% | −0.98 (−2.49 to +0.44) |
+
+Both intervals include zero (5,000 paired day bootstrap draws, conditional on trained models; only 14 days, potentially correlated). At five minutes, adding minute bins to GB increased hits from 155 to 164 and reduced false positives from 91 to 76. At ten minutes hits fell from 41 to 37. Keep GB as reference; validate the five-minute candidate on another period.
