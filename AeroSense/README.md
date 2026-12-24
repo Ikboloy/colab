@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–17 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–18 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -25,6 +25,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [15 · Tree ensembles and thresholds](AeroSense_15.ipynb) | Catching more positives increased false alarms. Requires scikit-learn. |
 | [16 · False-positive budget](AeroSense_16.ipynb) | Pooled FPR stayed below 1%, but both horizons exceeded it on Jan 21. Requires scikit-learn. |
 | [17 · Adaptive thresholds](AeroSense_17.ipynb) | At 5 minutes, 12 more hits cost 85 extra false positives. Requires scikit-learn. |
+| [18 · Wind and temperature](AeroSense_18.ipynb) | Sparse weather coverage; no gain after quiet histories. Requires scikit-learn. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -149,3 +150,18 @@ NOAA MADIS, Jan 25–31 2020, 00 UTC hour only. Keep experiment 16's weights fix
 | 10 min | Adaptive | 36 | 382 | 164 | 8.61% | 0.869% | 2/7 |
 
 Keep the fixed baseline. Neither rule detected any of the 42 five-minute or 36 ten-minute positive reports on Jan 30. These overlapping observations measure nonzero EDR, not independent hazardous events.
+
+## 18 · Can weather help after five minutes without positive EDR reports?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_18.ipynb). NOAA MADIS, 00 UTC hour. Fit on Jan 10–15 and 21–24, tune on Jan 25–31, test Feb 1–7 2020. Baseline includes altitude. Availability adds presence and age of a complete weather report. Weather also includes temperature, wind speed and vector components.
+
+| Lag | Inputs | Hits | False positives | Recall | FPR | Hits after quiet history |
+|---|---|---:|---:|---:|---:|---:|
+| 5 min | Baseline | 485 | 459 | 45.24% | 1.983% | 1/559 |
+| 5 min | Availability | 478 | 433 | 44.59% | 1.871% | 1/559 |
+| 5 min | Weather | 493 | 518 | 45.99% | 2.238% | 1/559 |
+| 10 min | Baseline | 151 | 222 | 20.86% | 1.296% | 2/457 |
+| 10 min | Availability | 162 | 206 | 22.38% | 1.203% | 0/457 |
+| 10 min | Weather | 157 | 212 | 21.69% | 1.238% | 0/457 |
+
+Only 18/559 and 8/457 positive targets after quiet histories had usable weather in the preceding window. No model maintained the 1% validation FPR budget on test. Nonzero reports do not establish hazardous turbulence. Next: evaluate independent weather coverage.
