@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–19 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–20 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -27,6 +27,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [17 · Adaptive thresholds](AeroSense_17.ipynb) | At 5 minutes, 12 more hits cost 85 extra false positives. Requires scikit-learn. |
 | [18 · Wind and temperature](AeroSense_18.ipynb) | Sparse weather coverage; no gain after quiet histories. Requires scikit-learn. |
 | [19 · Previous-day NCEP weather](AeroSense_19.ipynb) | Higher 10-minute recall with more false positives. Requires scikit-learn and netCDF4. |
+| [20 · Later-week evaluation](AeroSense_20.ipynb) | Onboard leads at both matched false-positive rates. Requires scikit-learn and netCDF4. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -178,4 +179,17 @@ Only 18/559 and 8/457 positive targets after quiet histories had usable weather 
 | 10 min | Onboard | 157 | 212 | 21.69% | 1.238% | 0/457 |
 | 10 min | Onboard + NCEP | 169 | 262 | 23.34% | 1.530% | 3/457 |
 
-At 10 minutes, 12 additional hits cost 50 additional false positives. Both horizons exceeded the validation target of 1% FPR on test. Retain the onboard comparator. These are overlapping reports of nonzero maxEDR, not independent hazardous events. Reused dates and unverified data latency limit interpretation. Next: compare recall at matched false-positive rates on fresh dates.
+At 10 minutes, 12 additional hits cost 50 additional false positives. Both horizons exceeded the validation target of 1% FPR on test. Retain the onboard comparator. These are overlapping reports of nonzero maxEDR, not independent hazardous events. Reused dates and unverified data latency limit interpretation.
+
+## 20 · Does NCEP help at equal false-positive rates?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_20.ipynb). Same training as 19. New test dates: Feb 8–14 2020, 00 UTC hour. Target: nonzero maxEDR. Compare January calibration (1% FPR ceiling) with Feb 1–7 calibration (0.5% ceiling). Freeze both before testing.
+
+| Horizon | Model | Test pairs | False positives Jan → Feb policy | Hits Jan → Feb policy | Interpolated recall at 0.5% / 1% test FPR |
+|---|---|---:|---:|---:|---:|
+| 5 min | Onboard | 26,557 | 296 → 61 | 168 → 90 | 24.21% / 27.53% |
+| 5 min | + NCEP | 26,557 | 437 → 48 | 172 → 73 | 23.05% / 26.87% |
+| 10 min | Onboard | 20,019 | 115 → 55 | 36 → 26 | 7.52% / 11.89% |
+| 10 min | + NCEP | 20,019 | 169 → 53 | 35 → 23 | 6.55% / 10.19% |
+
+The stricter policy misses more positives. Both calibration period and budget changed. Matched ROC comparisons are descriptive, not frozen policy results. Retain onboard as reference; one week of overlapping records does not establish general superiority.
