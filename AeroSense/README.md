@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–16 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–17 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -24,6 +24,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [14 · Six-date EDR classification](AeroSense_14.ipynb) | Fewer false alarms but more misses; F1 improved only at 5 min. |
 | [15 · Tree ensembles and thresholds](AeroSense_15.ipynb) | Catching more positives increased false alarms. Requires scikit-learn. |
 | [16 · False-positive budget](AeroSense_16.ipynb) | Pooled FPR stayed below 1%, but both horizons exceeded it on Jan 21. Requires scikit-learn. |
+| [17 · Adaptive thresholds](AeroSense_17.ipynb) | At 5 minutes, 12 more hits cost 85 extra false positives. Requires scikit-learn. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -133,3 +134,18 @@ Of 13,723 five-minute pairs and 10,241 ten-minute pairs, 405 and 271 respectivel
 | 10 | Boosting | 42 | 262 | 106 | 13.82% | 0.999% |
 
 On Jan 21 FPR reached 1.441% and 1.951%, respectively. On Jan 24 the ten-minute model missed all 55 positive reports. Recorded nonzero EDR is not a hazard classification. No real-time validation.
+
+## 17 · Does recalibrating each day help?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_17.ipynb). On Jan 24, 51 of 55 ten-minute positives had no positive report in the available five-minute history. The highest positive-case score (0.111377) fell below the fixed cutoff (0.117560). This explains the decision, not the atmospheric cause.
+
+NOAA MADIS, Jan 25–31 2020, 00 UTC hour only. Keep experiment 16's weights fixed. Select an adaptive cutoff each day using the previous four sampled hours on separate dates, maximizing recall under 1% pooled calibration FPR.
+
+| Lag | Threshold | Hits | Misses | False positives | Recall | FPR | Days above 1% |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 5 min | Fixed | 101 | 437 | 143 | 18.77% | 0.576% | 1/7 |
+| 5 min | Adaptive | 113 | 425 | 228 | 21.00% | 0.919% | 3/7 |
+| 10 min | Fixed | 35 | 383 | 174 | 8.37% | 0.922% | 2/7 |
+| 10 min | Adaptive | 36 | 382 | 164 | 8.61% | 0.869% | 2/7 |
+
+Keep the fixed baseline. Neither rule detected any of the 42 five-minute or 36 ten-minute positive reports on Jan 30. These overlapping observations measure nonzero EDR, not independent hazardous events.
