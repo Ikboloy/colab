@@ -2,9 +2,11 @@
 
 Can prior motion and report latency improve estimates of a moving patch of turbulent energy? Experiments combine simulation and observational benchmarks. **Not validated for aviation decisions.**
 
+**Latest result · June holdout:** Longer histories helped identify recurring signals. No variant detected a positive target after 30 minutes without a recorded positive. [Run experiment 29](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_29.ipynb) · [Compare results](#29--june-replication)
+
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–28 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–29 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -36,6 +38,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [26 · Equal-weight ensemble](AeroSense_26.ipynb) | Matched LSTM recall with no reduction in false positives. Requires PyTorch and scikit-learn. |
 | [27 · Shared misses](AeroSense_27.ipynb) | No detections after five minutes without positive reports. Requires PyTorch and scikit-learn. |
 | [28 · Longer EDR histories](AeroSense_28.ipynb) | May recall improved for recurring signals; no hits after 30 minutes without positives. Requires scikit-learn. |
+| [29 · June replication](AeroSense_29.ipynb) | Wind and temperature changes helped five-minute recall but hurt ten-minute recall. Requires scikit-learn. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -312,3 +315,19 @@ Raising the ensemble validation FPR budget from 0.5% to 2% produced no hits in t
 | +10 min | 30 min | 20/44 | 45.45% | 20 | 1.055% | 19/43 |
 
 Of 2,927 and 1,939 pairs, only 78 and 44 had positive targets. All quiet-window hits followed a positive 5–30 minutes earlier. No model caught any of the 14 or 11 positives without such history across the full window. Thirty minutes increased recall but exceeded the validation FPR target at both horizons. Validate 15 minutes on later dates. Quiet describes available reports, not continuous calm or physical onset.
+
+## 29 · June replication
+
+[Notebook and outputs](AeroSense_29.ipynb). Same January training and February validation as 28. June 1–30, 2020, 00 UTC only. Each cell shows **hits / false positives**. Timing adds weather availability, observation span and age. Weather further adds along-track temperature and wind vector changes per minute.
+
+| History | +5 min (296 positive / 5,894 pairs) | +10 min (184 positive / 4,087 pairs) |
+|---|---:|---:|
+| 5 min | 99 / 40 | 20 / 25 |
+| 15 min | 109 / 40 | 42 / 45 |
+| 15 min + timing | 113 / 47 | 44 / 38 |
+| 15 min + weather | 122 / 51 | 32 / 47 |
+| 30 min | 102 / 32 | 51 / 60 |
+| 30 min + timing | 110 / 37 | 48 / 39 |
+| 30 min + weather | 114 / 38 | 46 / 38 |
+
+At +5 min the highest recall was 41.22% (15 min + weather), at +10 min 27.72% (30 min baseline). Every variant exceeded 0.5% test FPR. Usable 15-minute weather changes covered only 490 and 350 pairs respectively. No method detected any of the 22 or 15 positives after 30 minutes without a recorded positive. Keep the baseline; this tests recurrence, not validated hazard onset.
