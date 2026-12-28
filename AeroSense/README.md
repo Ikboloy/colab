@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–27 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–28 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -35,6 +35,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [25 · Sample-count calibration](AeroSense_25.ipynb) | Longer windows did not improve both recall and false alarms. Requires scikit-learn. |
 | [26 · Equal-weight ensemble](AeroSense_26.ipynb) | Matched LSTM recall with no reduction in false positives. Requires PyTorch and scikit-learn. |
 | [27 · Shared misses](AeroSense_27.ipynb) | No detections after five minutes without positive reports. Requires PyTorch and scikit-learn. |
+| [28 · Longer EDR histories](AeroSense_28.ipynb) | May recall improved for recurring signals; no hits after 30 minutes without positives. Requires scikit-learn. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -296,3 +297,18 @@ On 3,316 and 2,589 test pairs, ensemble recall was 6.57% and 3.88%. Its ten-minu
 Among future positives, the first group's share rose from 52.15% to 83.94% at five minutes and 63.12% to 90.29% at ten between February validation and April testing. All five minute bins contained observations in 104/115 and 89/93 cases respectively. Missing bins alone cannot explain these misses.
 
 Raising the ensemble validation FPR budget from 0.5% to 2% produced no hits in the first group. Overall hits / false positives changed from 9 / 14 to 19 / 61 at five minutes and 4 / 15 to 4 / 71 at ten. Keep the original thresholds for comparison. Test longer histories on later dates. This describes recorded maxEDR, not physical onset or independent hazardous events.
+
+## 28 · Can older reports help after five quiet minutes?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_28.ipynb). May 1–28, 2020. Compare GB on identical rows with observations in both older intervals. Refit on similarly restricted January rows and freeze cutoffs on February validation at ≤0.5% FPR. Different cohort from 27; compare within this table only.
+
+| Horizon | History | Hits | Recall | False positives | FPR | Hits after five quiet minutes |
+|---|---|---:|---:|---:|---:|---:|
+| +5 min | 5 min | 5/78 | 6.41% | 13 | 0.456% | 0/67 |
+| +5 min | 15 min | 13/78 | 16.67% | 13 | 0.456% | 8/67 |
+| +5 min | 30 min | 24/78 | 30.77% | 18 | 0.632% | 19/67 |
+| +10 min | 5 min | 1/44 | 2.27% | 14 | 0.739% | 0/43 |
+| +10 min | 15 min | 14/44 | 31.82% | 10 | 0.528% | 13/43 |
+| +10 min | 30 min | 20/44 | 45.45% | 20 | 1.055% | 19/43 |
+
+Of 2,927 and 1,939 pairs, only 78 and 44 had positive targets. All quiet-window hits followed a positive 5–30 minutes earlier. No model caught any of the 14 or 11 positives without such history across the full window. Thirty minutes increased recall but exceeded the validation FPR target at both horizons. Validate 15 minutes on later dates. Quiet describes available reports, not continuous calm or physical onset.
