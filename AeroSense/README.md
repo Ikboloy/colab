@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–24 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–25 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -32,6 +32,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [22 · LSTM stability](AeroSense_22.ipynb) | Five seeds, two unseen weeks; no clear recall advantage. Requires PyTorch and scikit-learn. |
 | [23 · Self-attention](AeroSense_23.ipynb) | March holdout: LSTM led frozen recall; Transformer did not consistently improve it. Requires PyTorch and scikit-learn. |
 | [24 · Daily threshold calibration](AeroSense_24.ipynb) | Fewer 10-minute false alarms, more 5-minute false alarms. Requires scikit-learn. |
+| [25 · Sample-count calibration](AeroSense_25.ipynb) | Longer windows did not improve both recall and false alarms. Requires scikit-learn. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -250,3 +251,18 @@ March 15–28, 2020, 00 UTC hour. Compare the frozen February cutoff with daily 
 | 10 min | Guarded | 66 | 63 | 12.60% | 0.346% | 4/14 |
 
 No universal replacement: rolling lost 12 hits at ten minutes and added 56 false positives at five. Week two had fewer pairs and rolling FPR exceeded 0.7% at both horizons. Check sensitivity to daily sample size before changing policy.
+
+## 25 · Should sparse weeks use longer calibration windows?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_25.ipynb). April 1–14, 2020, 00 UTC hour. Same GB and fixed threshold as 24. Expand seven prior days until 6,000 negative outcomes or 21 days. Both horizons required extension every day (5 min: 10–20 days; 10 min: 11–21 days). On April 14 the ten-minute window reached the cap with only 5,793 negatives.
+
+| Horizon | Policy | Hits / positives | False positives | Recall | FPR |
+|---|---|---:|---:|---:|---:|
+| 5 min | Fixed | 65/205 | 14 | 31.71% | 0.408% |
+| 5 min | Seven days | 63/205 | 11 | 30.73% | 0.321% |
+| 5 min | By count | 65/205 | 17 | 31.71% | 0.495% |
+| 10 min | Fixed | 34/156 | 40 | 21.79% | 1.574% |
+| 10 min | Seven days | 13/156 | 16 | 8.33% | 0.629% |
+| 10 min | By count | 21/156 | 28 | 13.46% | 1.101% |
+
+On 3,636 and 2,698 pairs respectively, count-based calibration did not dominate either reference. All ten-minute policies exceeded 0.5% pooled FPR. Keep the existing baselines. These overlapping pairs measure nonzero recorded maxEDR, not independent hazardous events.
