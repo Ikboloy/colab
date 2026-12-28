@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–26 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–27 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -34,6 +34,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [24 · Daily threshold calibration](AeroSense_24.ipynb) | Fewer 10-minute false alarms, more 5-minute false alarms. Requires scikit-learn. |
 | [25 · Sample-count calibration](AeroSense_25.ipynb) | Longer windows did not improve both recall and false alarms. Requires scikit-learn. |
 | [26 · Equal-weight ensemble](AeroSense_26.ipynb) | Matched LSTM recall with no reduction in false positives. Requires PyTorch and scikit-learn. |
+| [27 · Shared misses](AeroSense_27.ipynb) | No detections after five minutes without positive reports. Requires PyTorch and scikit-learn. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -280,3 +281,18 @@ On 3,636 and 2,698 pairs respectively, count-based calibration did not dominate 
 | Ensemble | 9 | 14 | 4 | 15 |
 
 On 3,316 and 2,589 test pairs, ensemble recall was 6.57% and 3.88%. Its ten-minute FPR was 0.603%, above target. The ensemble did not outperform LSTM at these thresholds. The ten-minute bootstrap contrast with GB collapsed to zero because daily hit counts matched; this does not establish equivalence. Keep GB as reference. Investigate missed nonzero EDR reports by recent EDR history before adding complexity.
+
+## 27 · Which reports do all four methods miss?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_27.ipynb). Retrospective audit of experiment 26, April 15–28, 2020. Counts are positive targets missed by **all four** methods / positive targets in each group at the original thresholds.
+
+| History at forecast time | +5 min | +10 min |
+|---|---:|---:|
+| No positive in preceding five minutes including now | 115/115 | 93/93 |
+| Earlier positive, now zero | 3/3 | 4/4 |
+| Positive now | 9/19 | 2/6 |
+| Total | 127/137 | 99/103 |
+
+Among future positives, the first group's share rose from 52.15% to 83.94% at five minutes and 63.12% to 90.29% at ten between February validation and April testing. All five minute bins contained observations in 104/115 and 89/93 cases respectively. Missing bins alone cannot explain these misses.
+
+Raising the ensemble validation FPR budget from 0.5% to 2% produced no hits in the first group. Overall hits / false positives changed from 9 / 14 to 19 / 61 at five minutes and 4 / 15 to 4 / 71 at ten. Keep the original thresholds for comparison. Test longer histories on later dates. This describes recorded maxEDR, not physical onset or independent hazardous events.
