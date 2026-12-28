@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–25 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–26 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -33,6 +33,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [23 · Self-attention](AeroSense_23.ipynb) | March holdout: LSTM led frozen recall; Transformer did not consistently improve it. Requires PyTorch and scikit-learn. |
 | [24 · Daily threshold calibration](AeroSense_24.ipynb) | Fewer 10-minute false alarms, more 5-minute false alarms. Requires scikit-learn. |
 | [25 · Sample-count calibration](AeroSense_25.ipynb) | Longer windows did not improve both recall and false alarms. Requires scikit-learn. |
+| [26 · Equal-weight ensemble](AeroSense_26.ipynb) | Matched LSTM recall with no reduction in false positives. Requires PyTorch and scikit-learn. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -266,3 +267,16 @@ No universal replacement: rolling lost 12 hits at ten minutes and added 56 false
 | 10 min | By count | 21/156 | 28 | 13.46% | 1.101% |
 
 On 3,636 and 2,698 pairs respectively, count-based calibration did not dominate either reference. All ten-minute policies exceeded 0.5% pooled FPR. Keep the existing baselines. These overlapping pairs measure nonzero recorded maxEDR, not independent hazardous events.
+
+## 26 · Does averaging three models help?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_26.ipynb). April 15–28, 2020, 00 UTC hour. Fit as in 23. Average probabilities within each neural family across seeds 21–23, then equally weight GB, LSTM and Transformer. Freeze each threshold on February 1–7 at a validation FPR ceiling of 0.5%.
+
+| Model | 5 min hits / 137 | False positives | 10 min hits / 103 | False positives |
+|---|---:|---:|---:|---:|
+| GB | 8 | 11 | 4 | 28 |
+| LSTM | 9 | 14 | 4 | 13 |
+| Transformer | 8 | 14 | 2 | 8 |
+| Ensemble | 9 | 14 | 4 | 15 |
+
+On 3,316 and 2,589 test pairs, ensemble recall was 6.57% and 3.88%. Its ten-minute FPR was 0.603%, above target. The ensemble did not outperform LSTM at these thresholds. The ten-minute bootstrap contrast with GB collapsed to zero because daily hit counts matched; this does not establish equivalence. Keep GB as reference. Investigate missed nonzero EDR reports by recent EDR history before adding complexity.
