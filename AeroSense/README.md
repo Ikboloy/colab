@@ -4,7 +4,7 @@ Can prior motion and report latency improve estimates of a moving patch of turbu
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
 
-Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–23 need SciPy and internet access for NOAA archives. No API keys needed.
+Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumPy and Matplotlib. Experiments 13–24 need SciPy and internet access for NOAA archives. No API keys needed.
 
 | Experiment | Finding |
 |---|---|
@@ -31,6 +31,7 @@ Run any notebook top to bottom in Google Colab or Jupyter with Python 3.11, NumP
 | [21 · PyTorch LSTM](AeroSense_21.ipynb) | Slight AP gains but fewer hits at frozen thresholds. Requires PyTorch and scikit-learn. |
 | [22 · LSTM stability](AeroSense_22.ipynb) | Five seeds, two unseen weeks; no clear recall advantage. Requires PyTorch and scikit-learn. |
 | [23 · Self-attention](AeroSense_23.ipynb) | March holdout: LSTM led frozen recall; Transformer did not consistently improve it. Requires PyTorch and scikit-learn. |
+| [24 · Daily threshold calibration](AeroSense_24.ipynb) | Fewer 10-minute false alarms, more 5-minute false alarms. Requires scikit-learn. |
 
 ## 08 · Can the model flag unreliable predictions?
 
@@ -233,3 +234,19 @@ Both intervals include zero (5,000 paired day bootstrap draws, conditional on tr
 | 10 min | 39,522 | 9.551% / 0.392% | 9.143% / 0.363% | 10.095% / 0.377% | 9.714% / 0.359% |
 
 Transformer minus LSTM recall: −1.47 percentage points at five minutes (95% paired day bootstrap interval −2.24 to −0.66), −0.38 at ten (−1.45 to +1.05). Transformer had fewer false positives on average than LSTM. Neither comparison with GB + bins excluded zero. At ten minutes all four exceeded 0.5% FPR in week two despite lower pooled rates. Evaluate threshold drift before changing the reference. Only 14 days; reports overlap and the target is not a hazard classification.
+
+## 24 · Can daily recalibration stabilize false alarms?
+
+[Run in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_24.ipynb). For the original GB at ten minutes, all 150 false positives on March 1–14 followed a nonzero EDR report in the last five minutes. Among negative targets with such history, the false-positive rate rose from 33/1,926 to 117/2,161 between weeks. This localizes the change without identifying its physical cause.
+
+March 15–28, 2020, 00 UTC hour. Compare the frozen February cutoff with daily recalibration on the prior seven days and a guarded version taking the higher cutoff. Same fitted model, same 24,998 and 18,756 pairs per horizon respectively.
+
+| Horizon | Policy | Hits | False positives | Recall | FPR | Days above 0.5% FPR |
+|---|---|---:|---:|---:|---:|---:|
+| 5 min | Fixed or guarded | 148 | 58 | 19.92% | 0.239% | 3/14 |
+| 5 min | Rolling | 195 | 114 | 26.24% | 0.470% | 6/14 |
+| 10 min | Fixed | 79 | 100 | 15.08% | 0.548% | 9/14 |
+| 10 min | Rolling | 67 | 63 | 12.79% | 0.346% | 4/14 |
+| 10 min | Guarded | 66 | 63 | 12.60% | 0.346% | 4/14 |
+
+No universal replacement: rolling lost 12 hits at ten minutes and added 56 false positives at five. Week two had fewer pairs and rolling FPR exceeded 0.7% at both horizons. Check sensitivity to daily sample size before changing policy.
