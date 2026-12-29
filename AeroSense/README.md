@@ -2,6 +2,8 @@
 
 Can prior motion and report latency improve estimates of a moving patch of turbulent energy? Experiments combine simulation and observational benchmarks. **Not validated for aviation decisions.**
 
+[Interactive dashboard](https://ikboloy.github.io/aero29.html) · [Hugging Face Space](https://huggingface.co/spaces/Ikbola/AeroSense-29) · [Working paper](https://github.com/Ikboloy/colab/blob/main/AeroSense/working-paper-29.md)
+
 **Latest result · June holdout:** Longer histories helped identify recurring signals. No variant detected a positive target after 30 minutes without a recorded positive. [Run experiment 29](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_29.ipynb) · [Compare results](#29--june-replication)
 
 [Open experiment 13 in Colab](https://colab.research.google.com/github/Ikboloy/colab/blob/main/AeroSense/AeroSense_13.ipynb) · [Observed EDR results](#13--observed-peak-edr)
